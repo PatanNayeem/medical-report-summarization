@@ -13,9 +13,11 @@ An enterprise-grade, full-stack **Medical Report Summarization & Clinical Decisi
 
 ## 🌐 Quick Access & Live Demo Link
 
-When the server is running locally on your system, access the web application directly at:
-
+### 🖥️ Local Machine Access:
+When running on your computer, launch via [`run_app.bat`](run_app.bat) and open:
 👉 **[http://localhost:5000](http://localhost:5000)** or **[http://127.0.0.1:5000](http://127.0.0.1:5000)**
+
+*(Note: `localhost` links open the app running on your machine. To launch the server anytime with 1 click, simply double-click [`run_app.bat`](run_app.bat) in the repository folder).*
 
 ### 🔑 Default Doctor Credentials:
 | Portal | Username | Password |
@@ -24,9 +26,13 @@ When the server is running locally on your system, access the web application di
 
 *(You can also register a new clinical account on the `/register` portal).*
 
-> **💡 Always-Active Local Run**: Double-click [`run_app.bat`](run_app.bat) in the repository folder to instantly launch the server anytime!
+### ☁️ 24/7 Always-Active Public Cloud URL:
+To keep this web app live permanently 24/7 on the internet for external users and recruiters (without needing your computer turned on):
+- Connect this repository to [Render.com](https://render.com) (Free Web Service) using the included [`Procfile`](Procfile).
+- Your live worldwide URL will be: `https://medical-report-summarization.onrender.com` (or your custom domain).
 
 ---
+
 
 ## 📌 Project Overview
 
@@ -100,6 +106,7 @@ medical-report-summarization/
 ├── create_sample_pdfs.py      # Script to generate sample medical PDFs for testing
 ├── test_llm_integration.py    # Unit tests for LLM integration & fallback mechanisms
 ├── requirements.txt           # Python dependencies list
+├── Procfile                   # Process file for 1-click cloud deployment (Render/Railway)
 ├── .env.example               # Environment variables template
 ├── .gitignore                 # Excluded git build files & local database entries
 ├── run_app.bat                # 1-click portable Windows application launcher

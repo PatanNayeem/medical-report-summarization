@@ -10,3 +10,4 @@ pypdf
 reportlab
 python-dotenv
 requests
+gunicorn
