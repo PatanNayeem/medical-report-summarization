@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: medical-report-summarization
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_DEBUG
+        value: "False"
+      - key: DISABLE_LOCAL_EMBEDDINGS
+        value: "true"
+      - key: MODEL_ID
+        value: mistralai/Mistral-7B-Instruct-v0.2
+      - key: HUGGINGFACE_API_TOKEN
+        sync: false
+      - key: MONGO_URI
+        sync: false

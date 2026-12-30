@@ -1,0 +1,11 @@
+Flask
+Werkzeug
+pymongo
+langchain
+langchain-community
+huggingface_hub
+pypdf
+reportlab
+python-dotenv
+requests
+gunicorn

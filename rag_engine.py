@@ -112,9 +112,14 @@ class RAGEngine:
     def __init__(self):
         self.embeddings = None
         self.vectorstore = None
-        self._init_embeddings()
+        self._embeddings_attempted = False
 
     def _init_embeddings(self):
+        if self._embeddings_attempted:
+            return self.embeddings
+        self._embeddings_attempted = True
+        if os.environ.get('DISABLE_LOCAL_EMBEDDINGS', 'False').lower() == 'true':
+            return None
         if LANGCHAIN_AVAILABLE:
             try:
                 self.embeddings = HuggingFaceEmbeddings(
@@ -124,6 +129,7 @@ class RAGEngine:
             except Exception as e:
                 print(f"Embedding initialization fallback: {e}")
                 self.embeddings = None
+        return self.embeddings
 
     def index_report(self, report_id, text):
         """Chunk medical report and index into ChromaDB vector store."""
@@ -131,13 +137,14 @@ class RAGEngine:
             return None
             
         chunks = self._chunk_text(text)
+        embeddings = self._init_embeddings()
         
-        if LANGCHAIN_AVAILABLE and self.embeddings:
+        if LANGCHAIN_AVAILABLE and embeddings:
             try:
                 persist_path = os.path.join(Config.PERSIST_DIRECTORY, f"rep_{report_id}")
                 vectorstore = Chroma.from_texts(
                     texts=chunks,
-                    embedding=self.embeddings,
+                    embedding=embeddings,
                     persist_directory=persist_path,
                     metadatas=[{"report_id": report_id, "chunk_index": i} for i in range(len(chunks))]
                 )
@@ -162,13 +169,14 @@ class RAGEngine:
 
     def query_context(self, report_id, query_str, full_text=""):
         """Retrieve most relevant context chunks using RAG semantic search."""
-        if LANGCHAIN_AVAILABLE and self.embeddings:
+        embeddings = self._init_embeddings()
+        if LANGCHAIN_AVAILABLE and embeddings:
             try:
                 persist_path = os.path.join(Config.PERSIST_DIRECTORY, f"rep_{report_id}")
                 if os.path.exists(persist_path):
                     vectorstore = Chroma(
                         persist_directory=persist_path,
-                        embedding_function=self.embeddings
+                        embedding_function=embeddings
                     )
                     docs = vectorstore.similarity_search(query_str, k=3)
                     if docs:

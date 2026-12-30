@@ -26,10 +26,12 @@ When running on your computer, launch via [`run_app.bat`](run_app.bat) and open:
 
 *(You can also register a new clinical account on the `/register` portal).*
 
-### ☁️ 24/7 Always-Active Public Cloud URL:
-To keep this web app live permanently 24/7 on the internet for external users and recruiters (without needing your computer turned on):
-- Connect this repository to [Render.com](https://render.com) (Free Web Service) using the included [`Procfile`](Procfile).
-- Your live worldwide URL will be: `https://medical-report-summarization.onrender.com` (or your custom domain).
+### ☁️ 24/7 Always-Active Public Cloud URL (Render):
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/PatanNayeem/medical-report-summarization)
+
+This repository includes [`render.yaml`](render.yaml), [`Procfile`](Procfile), [`requirements-render.txt`](requirements-render.txt), a `/health` endpoint, and a scheduled [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) workflow so your deployed Render service stays online 24/7 without cold-start failures.
+
+Once deployed on Render, replace this with your active Render URL (and set it as the `RENDER_APP_URL` GitHub repository variable so the keep-alive workflow pings `/health` automatically).
 
 ---
 
@@ -208,20 +210,17 @@ Open your browser and navigate to:
 
 ---
 
-## ☁️ Deploying Live Online 24/7 (Free Hosting Options)
+## ☁️ Deploying Live Online 24/7 (Render Blueprint + Keep-Alive)
 
-To keep the application accessible live to anyone on the web at all times:
+To keep the application live permanently (so links never show "Site can't be reached" or error out after inactivity):
 
-1. **Render (Recommended Free Web Service)**:
-   - Create an account on [render.com](https://render.com).
-   - Click **New** -> **Web Service** -> Connect this GitHub repository (`PatanNayeem/medical-report-summarization`).
-   - Set Build Command: `pip install -r requirements.txt`
-   - Set Start Command: `gunicorn app:app` (or `python app.py`)
-   - Add Environment Variables (`SECRET_KEY`, `HUGGINGFACE_API_TOKEN`).
-
-2. **Hugging Face Spaces**:
-   - Create a new Space on [huggingface.co/spaces](https://huggingface.co/spaces) with SDK set to **Docker** or **Gradio/Flask**.
-   - Sync this repository to provide instant public access.
+1. **One-Click Deploy on Render**:
+   - Click the **Deploy to Render** button at the top of this README (or go to [render.com](https://render.com) -> **New +** -> **Blueprint** -> connect `PatanNayeem/medical-report-summarization`).
+   - Render automatically reads [`render.yaml`](render.yaml), installs [`requirements-render.txt`](requirements-render.txt), and starts `gunicorn` bound to `$PORT` with `healthCheckPath: /health`.
+   - Optionally add `HUGGINGFACE_API_TOKEN` (for live Mistral-7B) and `MONGO_URI` (for MongoDB Atlas) in Render's **Environment** tab.
+2. **Prevent Free-Tier Spin-Down (Keep Active 24/7)**:
+   - On GitHub, open **Settings -> Secrets and variables -> Actions -> Variables** and create a variable named `RENDER_APP_URL` set to your Render URL (e.g., `https://your-service.onrender.com`, without a trailing slash).
+   - The included [`.github/workflows/keep-alive.yml`](.github/workflows/keep-alive.yml) workflow will automatically ping `/health` every 14 minutes (you can also use [UptimeRobot](https://uptimerobot.com/) pointed at `<your-url>/health` every 5 minutes).
 
 ---
 
